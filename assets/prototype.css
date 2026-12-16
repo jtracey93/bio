@@ -28,7 +28,16 @@ h1, h2, h3 { line-height: 1.15; }
 .skills__group span::after { content: ": "; }
 .skills__group li { display: inline; }
 .skills__group li:not(:last-child)::after { content: ", "; }
-.language__item { display: flex; gap: 1em; }
+.language {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14em, 100%), 1fr));
+    gap: .75em;
+    max-width: 34em;
+    padding: 0;
+}
+.language__item { display: flex; align-items: center; justify-content: space-between; gap: .75em; padding: .75em 1em; border: 1px solid var(--line); border-radius: .75em; background: white; }
+.language__name { font-weight: 650; }
+.language__level { font-size: .875em; font-weight: 550; color: var(--accent); background: var(--tint); padding: .2em .7em; border-radius: .5em; }
 .experience__header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25em; }
 .experience__place { font-size: .9em; font-weight: 400; }
 .experience__badges ul { gap: .4em; }

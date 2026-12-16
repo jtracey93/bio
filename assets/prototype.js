@@ -16,6 +16,8 @@ header.insertAdjacentHTML('beforeend', `<nav aria-label="CV sections">
 const nav = header.querySelector('nav');
 nav.querySelector('button').onclick = () => window.print();
 main.append(...document.querySelectorAll('.section, .content__right > .sideSection:not(.avatar)'));
+const languages = main.querySelector('.language')?.closest('.sideSection');
+if (languages) main.append(languages);
 document.querySelector('.content').replaceChildren(header, main);
 
 function toggle(heading) {
