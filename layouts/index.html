@@ -38,6 +38,17 @@
     </div>
     <script>
     (function() {
+        {{- if hugo.IsServer }}
+        // Throwaway homepage comparison: ?variant=A (profile), B (projects), C (career).
+        if (['A', 'B', 'C'].includes(new URLSearchParams(location.search).get('variant'))) {
+            const style = document.querySelector('link[media="screen,print"]');
+            {{- $prototype := resources.Get "prototype.css" | fingerprint }}
+            style.integrity = '{{ $prototype.Data.Integrity }}';
+            style.href = '{{ $prototype.RelPermalink }}';
+            import('{{ (resources.Get "prototype.js").RelPermalink }}');
+            return;
+        }
+        {{- end }}
         var mq = window.matchMedia('(max-width: 820px)');
         function setup() {
             var headings = document.querySelectorAll('.section__heading, .sideSection__heading');
