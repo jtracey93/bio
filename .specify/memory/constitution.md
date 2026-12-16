@@ -1,12 +1,15 @@
 <!--
   Sync Impact Report
   ==================
-  Version change: 1.0.0 → 1.1.0
+  Version change: 1.1.0 → 1.2.0
   Modified principles:
-    - IV. PDF Export/Print Parity: relaxed automation
-      requirement to permit browser print-to-PDF via the
-      theme's built-in print stylesheet. Removed mandate
-      for CI-based PDF generation tooling.
+    - II. Content as Data: CV content is now authored in Markdown
+      (`content/_index.md`), parsed by `layouts/partials/cv/`. YAML
+      data files are no longer the content source.
+    - IV. PDF Export/Print Parity: single source of truth is now
+      `content/_index.md`.
+  Modified sections:
+    - Technology Stack & Constraints: Content Format.
   Added sections: None
   Removed sections: None
   Templates requiring updates:
@@ -35,14 +38,16 @@ community-tested foundation.
 
 ### II. Content as Data
 
-All bio/CV/resume content MUST be authored in Hugo data files
-(YAML/TOML/JSON in `data/`) or Markdown front-matter — never
-hard-coded in templates or HTML. This ensures the PDF export
-and the website always render from a single source of truth.
+All bio/CV/resume content MUST be authored in Markdown
+(`content/_index.md`: headings, tables and bullet lists parsed by
+`layouts/partials/cv/`) — never hard-coded in templates or HTML.
+This ensures the PDF export and the website always render from a
+single source of truth.
 
 **Rationale**: Single-source content eliminates drift between
 the web view and the exported PDF, and makes updates a
-data-only change.
+content-only change. Markdown is easier to read, edit and review
+than YAML.
 
 ### III. Mobile-First Responsive Design
 
@@ -70,7 +75,7 @@ A dedicated CI-based PDF generation tool is NOT required.
 The browser print-to-PDF workflow satisfies this principle
 because the theme's `@media print` rules ensure a consistent,
 reproducible output from the same single source of truth
-(`data/content.yaml`).
+(`content/_index.md`).
 
 **Rationale**: Job applications universally require PDF uploads.
 Browser print-to-PDF from a purpose-built print stylesheet
@@ -115,14 +120,15 @@ proportional benefit.
 - **PDF Export**: Browser print-to-PDF via the theme's
   built-in `@media print` stylesheet. No additional CI tooling
   required
-- **Content Format**: YAML data files in `data/` and/or
-  Markdown with front-matter
+- **Content Format**: Markdown in `content/_index.md`. Headings
+  pick the section; tables and bullet lists hold the details.
+  Hugo data files in `data/` remain allowed for non-CV settings.
 - **Version Control**: Git; `main` branch is the deployment
   source
 
 ## Development Workflow
 
-1. **Content changes**: Edit data files or Markdown in a feature
+1. **Content changes**: Edit `content/_index.md` in a feature
    branch; open a PR against `main`.
 2. **Theme overrides**: Place override files under the project's
    `layouts/` or `assets/` directories following Hugo's lookup
@@ -153,4 +159,4 @@ or external guides when they conflict.
   principles above. The CI pipeline enforces what it can
   (build success, deployment); reviewers enforce the rest.
 
-**Version**: 1.1.0 | **Ratified**: 2026-02-28 | **Last Amended**: 2026-02-28
+**Version**: 1.2.0 | **Ratified**: 2026-02-28 | **Last Amended**: 2026-12-16

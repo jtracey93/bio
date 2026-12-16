@@ -10,7 +10,7 @@
                 {{ if .Icon }}<i class="{{ .Icon }} highlights__icon"></i>{{ end }}
                 <div class="highlights__text">
                     <h3 class="highlights__title">{{ .Title }}</h3>
-                    <p class="highlights__description">{{ .Description | safeHTML }}</p>
+                    <div class="highlights__description">{{ .Description | safeHTML }}</div>
                 </div>
             </div>
             {{ end }}

@@ -1,0 +1,6 @@
+{{- /* Turns "Icon" cells into Font Awesome classes: "lightbulb" becomes "fas fa-lightbulb"; "fab fa-github" is used as written. */ -}}
+{{- $i := trim (string .) " " -}}
+{{- if and $i (not (strings.Contains $i " ")) -}}
+  {{- $i = print "fas fa-" (replaceRE `^fa-` "" $i) -}}
+{{- end -}}
+{{- return $i -}}

@@ -1,0 +1,12 @@
+{{- /* Splits markdown into blocks at headings of the given level. "### Title | extra" gives head "Title", extra "extra", plus the text below it as body. */ -}}
+{{- $mark := print "\n" (strings.Repeat .level "#") " " -}}
+{{- $out := slice -}}
+{{- range after 1 (split (print "\n" .text) $mark) -}}
+  {{- $lines := split . "\n" -}}
+  {{- $bits := split (index $lines 0) "|" -}}
+  {{- $out = $out | append (dict
+        "head" (markdownify (trim (index $bits 0) " "))
+        "extra" (trim (delimit (after 1 $bits) "|") " ")
+        "body" (trim (delimit (after 1 $lines) "\n") " \n")) -}}
+{{- end -}}
+{{- return $out -}}
