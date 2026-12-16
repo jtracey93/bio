@@ -2,7 +2,7 @@
 const url = new URL(location.href);
 const variants = {
     A: ['Profile', 'profile', 'highlights', 'experience'],
-    B: ['Projects', 'highlights', 'experience', 'profile'],
+    B: ['Orange', 'profile', 'highlights', 'experience'],
     C: ['Career', 'experience', 'highlights', 'profile']
 };
 const keys = Object.keys(variants);
@@ -72,10 +72,12 @@ function show(key) {
     document.body.dataset.variant = key;
     order(key);
     nav.querySelectorAll('a').forEach(link => link.remove());
-    for (const section of main.querySelectorAll('#profile, #highlights, #experience')) {
+    for (const section of main.children) {
+        const title = section.querySelector('h2').textContent;
+        if (!section.id) section.id = title.toLowerCase().replace(/\s+/g, '-');
         const link = document.createElement('a');
         link.href = '#' + section.id;
-        link.textContent = section.querySelector('h2').textContent;
+        link.textContent = title;
         nav.lastElementChild.before(link);
     }
     bar.querySelector('output').value = `${key} / ${variants[key][0]}`;
@@ -100,3 +102,7 @@ document.addEventListener('keydown', event => {
 window.addEventListener('beforeprint', () => order('A'));
 window.addEventListener('afterprint', () => order(current));
 show(current);
+if (url.hash) {
+    await document.fonts.ready;
+    document.getElementById(url.hash.slice(1))?.scrollIntoView();
+}
