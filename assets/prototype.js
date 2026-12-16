@@ -6,6 +6,9 @@ const variants = {
     C: ['Career', 'experience', 'highlights', 'profile']
 };
 const keys = Object.keys(variants);
+const content = document.querySelector('.content');
+content.id = 'top';
+content.tabIndex = -1;
 const header = document.querySelector('.mobileHeader');
 const main = document.createElement('main');
 const contact = document.querySelector('.contact');
@@ -18,7 +21,7 @@ nav.querySelector('button').onclick = () => window.print();
 main.append(...document.querySelectorAll('.section, .content__right > .sideSection:not(.avatar)'));
 const languages = main.querySelector('.language')?.closest('.sideSection');
 if (languages) main.append(languages);
-document.querySelector('.content').replaceChildren(header, main);
+content.replaceChildren(header, main);
 
 function toggle(heading) {
     const button = document.createElement('button');
@@ -60,7 +63,12 @@ document.body.insertAdjacentHTML('beforeend', `<div id="switcher" role="group" a
     <button aria-label="Previous design">&larr;</button>
     <output></output>
     <button aria-label="Next design">&rarr;</button>
-</div>`);
+</div>
+<a id="back-to-top" href="#top" aria-label="Back to top" title="Back to top" hidden>&uarr;</a>`);
+const backToTop = document.getElementById('back-to-top');
+new IntersectionObserver(([entry]) => {
+    backToTop.hidden = entry.isIntersecting;
+}).observe(header);
 const bar = document.getElementById('switcher');
 let current = url.searchParams.get('variant');
 

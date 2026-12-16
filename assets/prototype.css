@@ -154,6 +154,15 @@ h1, h2, h3 { line-height: 1.15; }
     #switcher button { width: 2.8rem; height: 2.8rem; border-radius: 50%; font-size: 1.35rem; text-align: center; }
     #switcher button:hover { background: #ffffff25; }
     #switcher output { font-size: .9rem; font-weight: 600; width: 8rem; text-align: center; }
+    #back-to-top:not([hidden]) {
+        position: fixed; right: clamp(.5rem, 3vw, 2rem); bottom: max(1rem, env(safe-area-inset-bottom));
+        display: grid; place-items: center; width: 2.8rem; height: 2.8rem; border-radius: 50%;
+        background: var(--orange); color: var(--ink); font-size: 1.5rem; font-weight: 700; text-decoration: none;
+    }
+    #back-to-top:hover { background: var(--tint); }
+}
+@media screen and (max-width: 22rem) {
+    #switcher output { width: 6rem; }
 }
 
 @media screen and (max-width: 62rem) {
@@ -188,7 +197,7 @@ h1, h2, h3 { line-height: 1.15; }
 }
 @media print {
     body { font: 10pt/1.42 system-ui, sans-serif; print-color-adjust: exact; }
-    #switcher, .site-footer, nav, .more { display: none; }
+    #switcher, #back-to-top, .site-footer, nav, .more { display: none; }
     .mobileHeader {
         display: grid; grid-template-columns: 18mm 1fr; align-items: center; gap: 3mm 4mm;
         padding: 5mm; border-radius: 4mm; background: var(--ink) var(--layers) right 4mm top 3mm / 27mm auto no-repeat;
