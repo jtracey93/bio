@@ -25,6 +25,9 @@ Text with **bold**.
 
 Second paragraph.
 
+### Cloud & DevOps - Lead & Owner
+Another highlight.
+
 ## Experience
 ### Acme & Co | London
 #### Manager | 2020 to present

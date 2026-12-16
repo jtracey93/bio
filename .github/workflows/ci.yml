@@ -24,6 +24,9 @@ jobs:
             grep -qF -- "$expected" "$RUNNER_TEMP/parser-check/index.html" || { echo "Parser output is missing: $expected"; exit 1; }
           done <<'EOF'
           Mary Ann <span>Smith</span>
+          <a href=#education>Education</a>
+          <a href=#certifications>Certifications</a>
+          Cloud & DevOps <small>Lead & Owner</small>
           <strong>bold</strong>, <em>italic</em>
           <h3 class=education__title>A | B course</h3>
           <h3 class=education__title>Short row</h3>

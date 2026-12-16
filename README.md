@@ -31,7 +31,7 @@ Section headings are fixed. An unknown `## Heading` or a missing `# Name` fails 
 | Name | `# Jack Tracey` | First and last name (the last word is the surname) |
 | Tagline | Plain line under the name | Rendered beneath the name heading. Omit to hide |
 | Photo | `![Jack Tracey](/img/avatar.jpg)` | Avatar |
-| `## Contact` | Table: Icon, Details | Contact links (right-hand sidebar) |
+| `## Contact` | Table: Icon, Details | Contact links in the header |
 | `## Profile` | Paragraphs | Professional summary. Raw `<br>` lines work |
 | `## Highlights` | `### Title \| icon`, then a paragraph | Key achievements with icons, below the profile |
 | `## Experience` | `### Employer \| Place`, `#### Role \| Dates`, bullets, optional `Badges:` line | Work history |
@@ -79,7 +79,7 @@ The contact cells use raw `<a>` tags so links can open in a new tab (`target="_b
 A brief description of the achievement or responsibility.
 ```
 
-Each item renders as an icon + title + description row. Leave the icon off the heading to show no icon.
+Each highlight appears as an expandable card. Use `Project - Role` for a plain title with a separate role line. Leave the icon off the heading to show no icon.
 
 #### Experience
 
@@ -118,7 +118,7 @@ The site uses **Font Awesome 5.15.3 Free** (loaded via CDN). Icons are used in t
 
 | Location | Where you set it | Example |
 |----------|------------------|---------|
-| Contact links (right-hand sidebar) | First column of the Contact table | `fab fa-github` |
+| Contact links in the header | First column of the Contact table | `fab fa-github` |
 | Highlights section | After the `\|` in each `###` heading | `landmark` |
 | Transcript links | First column of the transcript table | `fab fa-superpowers` |
 
@@ -184,6 +184,5 @@ No manual deployment steps are needed. A `workflow_dispatch` trigger is also ava
 
 ## Export to PDF
 
-Open the site in a browser and press **Ctrl+P** (or **Cmd+P** on macOS) to print. Use "Save as PDF" for a clean, professional CV document. The theme includes a built-in print stylesheet that handles pagination and layout.
-
-The `pages` parameter in `config.toml` controls how many A4 pages the print layout spans. Adjust if content overflows.
+Select **Print CV** or press **Ctrl+P** (**Cmd+P** on macOS), then select **Save as PDF**.
+The A4 layout in `assets/scss/main.scss` prints every section, including collapsed content. Pages flow automatically.

@@ -1,114 +1,80 @@
 {{ $data := partial "cv/data.html" . }}
 {{ .Scratch.Set "data" $data }}
+{{ $sections := slice "profile" "highlights" "experience" "education" "references" "diplomas" "skills" "interests" "languages" }}
 <!DOCTYPE html>
 <html lang="en">
     {{ partial "head.html" . }}
 <body>
     <div class="content">
-        {{ if .Site.Params.swapColumns }}
-        <div class="content__left content__swapped__left">
-        {{ else }}
-        <div class="content__left">
-        {{ end }}
-            <div class="mobileHeader">
-                <img class="mobileHeader__avatar" src="{{ $data.BasicInfo.Photo }}" alt="{{ $data.BasicInfo.FirstName }} {{ $data.BasicInfo.LastName }}" />
-                <div class="mobileHeader__text">
-                    <h1 class="mainHeading">{{ $data.BasicInfo.FirstName }} <span>{{ $data.BasicInfo.LastName }}</span></h1>
-                    {{ with $data.BasicInfo.SubTitle }}<p class="subHeading">{{ . }}</p>{{ end }}
+        <header class="mobileHeader" id="top" tabindex="-1">
+            {{ with $data.BasicInfo }}
+                {{ with .Photo }}<img class="mobileHeader__avatar" src="{{ . }}" alt="" />{{ end }}
+                <div>
+                    <h1>{{ .FirstName }} <span>{{ .LastName }}</span></h1>
+                    {{ with .SubTitle }}<p class="subHeading">{{ . }}</p>{{ end }}
                 </div>
-            </div>
-            {{ partial "_profile.html" $data }}
-            {{ partial "_highlights.html" $data }}
-            {{ partial "_experience.html" $data }}
-            {{ partial "_education.html" $data }}
-            {{ partial "_references.html" $data }}
-        </div>
-        {{ if .Site.Params.swapColumns }}
-        <div class="content__right content__swapped__right">
-        {{ else }}
-        <div class="content__right">
-        {{ end }}
-            {{ partial "_avatar.html" $data }}
+            {{ end }}
             {{ partial "_contacts.html" $data }}
-            {{ partial "_diplomas.html" $data }}
-            {{ partial "_skills.html" $data }}
-            {{ partial "_languages.html" $data }}
-            {{ partial "_interests.html" $data }}
-        </div>
+            <nav aria-label="CV sections">
+                {{ range $sections }}
+                    {{ if index $data (title .) }}
+                        <a href="#{{ i18n . | anchorize }}">{{ i18n . }}</a>
+                    {{ end }}
+                {{ end }}
+                <button type="button" hidden><i class="fas fa-print" aria-hidden="true"></i> Print CV</button>
+            </nav>
+        </header>
+        <main>
+            {{ range $sections }}
+                {{ if index $data (title .) }}
+                    {{ $section := partial (printf "_%s.html" .) $data }}
+                    {{ if in (slice "diplomas" "skills" "interests" "languages") . }}
+                        <div id="{{ i18n . | anchorize }}">{{ $section }}</div>
+                    {{ else }}
+                        {{ $section }}
+                    {{ end }}
+                {{ end }}
+            {{ end }}
+        </main>
     </div>
-    <script>
-    (function() {
-        {{- if hugo.IsServer }}
-        // Throwaway homepage comparison: ?variant=A (profile), B (projects), C (career).
-        if (['A', 'B', 'C'].includes(new URLSearchParams(location.search).get('variant'))) {
-            const style = document.querySelector('link[media="screen,print"]');
-            {{- $prototype := resources.Get "prototype.css" | fingerprint }}
-            style.integrity = '{{ $prototype.Data.Integrity }}';
-            style.href = '{{ $prototype.RelPermalink }}';
-            import('{{ (resources.Get "prototype.js").RelPermalink }}');
-            return;
-        }
-        {{- end }}
-        var mq = window.matchMedia('(max-width: 820px)');
-        function setup() {
-            var headings = document.querySelectorAll('.section__heading, .sideSection__heading');
-            headings.forEach(function(h) {
-                var content = h.nextElementSibling;
-                if (!content) return;
-                // Add collapsible classes if not already present
-                content.classList.add('collapsible');
-                h.classList.add('collapsible-heading');
-                // Add chevron if not already there
-                var title = h.querySelector('.section__title, .sideSection__title');
-                if (title && !title.querySelector('.collapsible-chevron')) {
-                    var chevron = document.createElement('span');
-                    chevron.className = 'collapsible-chevron';
-                    title.appendChild(chevron);
-                }
-                // Mobile: collapsed by default (except profile & highlights); Desktop: expanded by default
-                var isProfile = h.closest('#profile') !== null;
-                var isHighlights = h.closest('#highlights') !== null;
-                if (mq.matches && !isProfile && !isHighlights) {
-                    content.classList.add('collapsed');
-                    h.classList.add('is-collapsed');
-                } else {
-                    content.classList.remove('collapsed');
-                    h.classList.remove('is-collapsed');
-                }
-            });
-        }
-        setup();
-        mq.addEventListener('change', setup);
-        document.addEventListener('click', function(e) {
-            var heading = e.target.closest('.section__heading, .sideSection__heading');
-            if (!heading) return;
-            var content = heading.nextElementSibling;
-            if (!content) return;
-            if (content.classList.contains('collapsed')) {
-                // Expand: set scrollHeight so transition animates, then remove constraint
-                content.style.maxHeight = content.scrollHeight + 'px';
-                content.classList.remove('collapsed');
-                heading.classList.remove('is-collapsed');
-                content.addEventListener('transitionend', function handler() {
-                    content.style.maxHeight = '';
-                    content.removeEventListener('transitionend', handler);
-                });
-            } else {
-                // Collapse: set current height first so transition has a start value
-                content.style.maxHeight = content.scrollHeight + 'px';
-                requestAnimationFrame(function() {
-                    content.classList.add('collapsed');
-                    heading.classList.add('is-collapsed');
-                    content.style.maxHeight = '';
-                });
-            }
-        });
-    })();
-    </script>
     <footer class="site-footer">
         <a href="https://github.com/jtracey93/bio" target="_blank" rel="noopener noreferrer" title="View source on GitHub">
             <i class="fab fa-github"></i> Source
         </a>
     </footer>
+    <a id="back-to-top" href="#top" aria-label="Back to top" title="Back to top" hidden>&uarr;</a>
+    <script>
+        const printButton = document.querySelector('nav button');
+        printButton.hidden = false;
+        printButton.addEventListener('click', () => window.print());
+
+        function addToggle(heading) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('aria-expanded', 'false');
+            button.addEventListener('click', () => {
+                button.setAttribute('aria-expanded', button.getAttribute('aria-expanded') !== 'true');
+            });
+            button.append(...heading.childNodes);
+            heading.append(button);
+        }
+
+        const intro = document.querySelector('#profile .section__content > p:first-child');
+        if (intro?.nextElementSibling) {
+            const more = document.createElement('div');
+            more.className = 'more';
+            more.textContent = 'Full profile';
+            intro.after(more);
+            addToggle(more);
+        }
+        document.querySelectorAll('.highlights__title, .experience__position').forEach(heading => {
+            if (!heading.querySelector('a')) addToggle(heading);
+        });
+
+        const backToTop = document.getElementById('back-to-top');
+        new IntersectionObserver(([entry]) => {
+            backToTop.hidden = entry.isIntersecting;
+        }).observe(document.querySelector('header'));
+    </script>
 </body>
 </html>
