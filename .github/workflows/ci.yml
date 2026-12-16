@@ -16,3 +16,27 @@ jobs:
           extended: true
 
       - run: hugo --minify
+
+      - name: Check the markdown parser
+        run: |
+          hugo --minify --contentDir tests/content --destination "$RUNNER_TEMP/parser-check"
+          while IFS= read -r expected; do
+            grep -qF -- "$expected" "$RUNNER_TEMP/parser-check/index.html" || { echo "Parser output is missing: $expected"; exit 1; }
+          done <<'EOF'
+          Mary Ann <span>Smith</span>
+          <strong>bold</strong>, <em>italic</em>
+          <h3 class=education__title>A | B course</h3>
+          <h3 class=education__title>Short row</h3>
+          <h3 class=experience__date>2019</h3>
+          <li class=experience__bullet>nested bullet</li>
+          <li class=experience__bullet>Won Acora's "Dedication to Service" award</li>
+          <li class=experience__badge>Azure DevOps</li>
+          <a href=mailto:me@example.com target=_blank>me@example.com</a>
+          <i class="fas fa-envelope">
+          <i class="fab fa-github">
+          <div class=highlights__description><p>Text with <strong>bold</strong>.</p>
+          <span>Group A</span>
+          <li>CCNA Routing & Switching | Cisco Certified</li>
+          source=docs&amp;tab=credentials-tab
+          <i class="fas fa-certificate">
+          EOF

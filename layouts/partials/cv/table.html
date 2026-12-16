@@ -1,0 +1,23 @@
+{{- /* Reads a markdown table. Skips the header and divider rows. Returns one dict per row: "cells" holds exactly .cols cells with inline markdown rendered, "raw" holds the same cells as typed (for URLs). Write \| for a literal pipe. */ -}}
+{{- $cols := .cols -}}
+{{- $rows := slice -}}
+{{- $seenHeader := false -}}
+{{- range split .text "\n" -}}
+  {{- $l := replace (trim . " \t") `\|` "&#124;" -}}
+  {{- if and (hasPrefix $l "|") (not (findRE `^[\s|:\-]+$` $l 1)) -}}
+    {{- if $seenHeader -}}
+      {{- $cells := split (replaceRE `^\||\|$` "" $l) "|" -}}
+      {{- $row := slice -}}
+      {{- $raw := slice -}}
+      {{- range seq $cols -}}
+        {{- $c := "" -}}
+        {{- if le . (len $cells) -}}{{- $c = trim (index $cells (sub . 1)) " " -}}{{- end -}}
+        {{- $row = $row | append (markdownify $c) -}}
+        {{- $raw = $raw | append $c -}}
+      {{- end -}}
+      {{- $rows = $rows | append (dict "cells" $row "raw" $raw) -}}
+    {{- end -}}
+    {{- $seenHeader = true -}}
+  {{- end -}}
+{{- end -}}
+{{- return $rows -}}

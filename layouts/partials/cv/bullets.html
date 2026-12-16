@@ -1,0 +1,9 @@
+{{- /* Returns the "- item" lines of a markdown block as a list of inline-rendered HTML strings. */ -}}
+{{- $out := slice -}}
+{{- range split . "\n" -}}
+  {{- $l := trim . " \t" -}}
+  {{- if or (hasPrefix $l "- ") (hasPrefix $l "* ") -}}
+    {{- $out = $out | append (markdownify (trim (substr $l 2) " ")) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

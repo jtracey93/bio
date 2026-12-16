@@ -1,0 +1,95 @@
+{{- /*
+  Reads content/_index.md and returns the data structure the theme partials expect
+  (the same shape data/content.yaml used to have). Headings pick the section, tables
+  and bullet lists hold the details. See README.md for the format.
+*/ -}}
+{{- $valid := slice "contact" "profile" "highlights" "experience" "education" "certifications" "skills" "languages" "interests" "references" -}}
+{{- $raw := replaceRE `(?s)<!--.*?-->` "" (replace .RawContent "\r" "") -}}
+{{- $parts := split (print "\n" $raw) "\n## " -}}
+
+{{- /* Top of the page: "# Name", then the tagline and the photo. */ -}}
+{{- $intro := index $parts 0 -}}
+{{- $h1 := findRE `(?m)^# .+$` $intro 1 -}}
+{{- if not $h1 -}}{{- errorf "content/_index.md must start with a name heading, for example: # Kate Tracey" -}}{{- end -}}
+{{- $words := split (trim (substr (index $h1 0) 2) " ") " " -}}
+{{- $photo := "" -}}
+{{- with findRESubmatch `!\[[^\]]*\]\(([^)\s]+)[^)]*\)` $intro 1 -}}{{- $photo = index . 0 1 -}}{{- end -}}
+{{- $tagline := trim (replaceRE `(?m)^# .*$|!\[[^\]]*\]\([^)]*\)` "" $intro) " \n" -}}
+
+{{- /* Everything under each "## Heading". */ -}}
+{{- $s := newScratch -}}
+{{- range $valid -}}{{- $s.Set . "" -}}{{- end -}}
+{{- range after 1 $parts -}}
+  {{- $lines := split . "\n" -}}
+  {{- $key := lower (trim (index $lines 0) " ") -}}
+  {{- if not (in $valid $key) -}}
+    {{- errorf "content/_index.md: unknown section heading \"## %s\". Use one of: %s" (trim (index $lines 0) " ") (delimit (apply $valid "title" ".") ", ") -}}
+  {{- end -}}
+  {{- $s.Set $key (trim (delimit (after 1 $lines) "\n") " \n") -}}
+{{- end -}}
+
+{{- $contacts := slice -}}
+{{- range partial "cv/table.html" (dict "text" ($s.Get "contact") "cols" 2) -}}
+  {{- $contacts = $contacts | append (dict "Icon" (partial "cv/icon.html" (index .cells 0)) "Info" (index .cells 1)) -}}
+{{- end -}}
+
+{{- $highlights := slice -}}
+{{- range partial "cv/blocks.html" (dict "text" ($s.Get "highlights") "level" 3) -}}
+  {{- $highlights = $highlights | append (dict "Icon" (partial "cv/icon.html" .extra) "Title" .head "Description" (markdownify .body)) -}}
+{{- end -}}
+
+{{- $experience := slice -}}
+{{- range partial "cv/blocks.html" (dict "text" ($s.Get "experience") "level" 3) -}}
+  {{- $jobs := slice -}}
+  {{- range partial "cv/blocks.html" (dict "text" .body "level" 4) -}}
+    {{- $badges := slice -}}
+    {{- with findRESubmatch `(?m)^Badges:[ \t]*(.+?)[ \t]*$` .body 1 -}}
+      {{- range split (index . 0 1) "," -}}{{- $badges = $badges | append (trim . " ") -}}{{- end -}}
+    {{- end -}}
+    {{- $jobs = $jobs | append (dict "Title" .head "Date" .extra "Details" (partial "cv/bullets.html" .body) "Badges" $badges) -}}
+  {{- end -}}
+  {{- $experience = $experience | append (dict "Employer" .head "Place" .extra "Positions" $jobs) -}}
+{{- end -}}
+
+{{- $education := slice -}}
+{{- range partial "cv/table.html" (dict "text" ($s.Get "education") "cols" 4) -}}
+  {{- $education = $education | append (dict "Course" (index .cells 0) "Place" (index .cells 1) "Date" (index .cells 2) "Details" (index .cells 3)) -}}
+{{- end -}}
+
+{{- $skills := slice -}}
+{{- range partial "cv/blocks.html" (dict "text" ($s.Get "skills") "level" 3) -}}
+  {{- $skills = $skills | append (dict "Family" .head "Items" (partial "cv/bullets.html" .body)) -}}
+{{- end -}}
+
+{{- $languages := slice -}}
+{{- range partial "cv/table.html" (dict "text" ($s.Get "languages") "cols" 2) -}}
+  {{- $languages = $languages | append (dict "Name" (index .cells 0) "Level" (index .cells 1)) -}}
+{{- end -}}
+
+{{- $diplomaLinks := slice -}}
+{{- range partial "cv/table.html" (dict "text" ($s.Get "certifications") "cols" 3) -}}
+  {{- $diplomaLinks = $diplomaLinks | append (dict "Icon" (partial "cv/icon.html" (index .raw 0)) "Title" (index .raw 1) "URL" (index .raw 2)) -}}
+{{- end -}}
+
+{{- $references := slice -}}
+{{- range partial "cv/bullets.html" ($s.Get "references") -}}
+  {{- $references = $references | append (dict "Name" .) -}}
+{{- end -}}
+
+{{- return (dict
+  "BasicInfo" (dict
+    "FirstName" (delimit (first (sub (len $words) 1) $words) " ")
+    "LastName" (index $words (sub (len $words) 1))
+    "SubTitle" (markdownify $tagline)
+    "Photo" $photo
+    "Contacts" $contacts)
+  "Profile" ($s.Get "profile")
+  "Highlights" $highlights
+  "Experience" $experience
+  "Education" $education
+  "Diplomas" (partial "cv/bullets.html" ($s.Get "certifications"))
+  "DiplomaLinks" $diplomaLinks
+  "Skills" $skills
+  "Languages" $languages
+  "Interests" (partial "cv/bullets.html" ($s.Get "interests"))
+  "References" $references) -}}
