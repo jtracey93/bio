@@ -52,7 +52,7 @@ h1, h2, h3 { line-height: 1.15; }
     .pageNotFound { padding-top: 8rem; text-align: center; }
     .mobileHeader {
         display: grid;
-        grid-template-columns: 8rem 1fr;
+        grid-template-columns: clamp(10rem, 20vw, 15rem) 1fr;
         align-items: center;
         gap: 1.5rem;
         padding-top: 3rem;
@@ -63,7 +63,7 @@ h1, h2, h3 { line-height: 1.15; }
         --accent: var(--orange);
         --line: #705340;
     }
-    .mobileHeader__avatar { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 1.25rem; }
+    .mobileHeader__avatar { width: 100%; aspect-ratio: 1; object-fit: cover; border: 2px solid var(--orange); border-radius: 1.25rem; }
     .mobileHeader:not(:has(img)) { grid-template-columns: 1fr; }
     h1 { letter-spacing: -.065em; font-size: clamp(3rem, 6vw, 5.5rem); }
     h1 span { color: var(--orange); }
@@ -125,7 +125,7 @@ h1, h2, h3 { line-height: 1.15; }
     .mobileHeader { background-image: none; }
 }
 @media screen and (max-width: 44rem) {
-    .mobileHeader { grid-template-columns: 4.25rem 1fr; gap: 1rem; padding-top: 1.4rem; }
+    .mobileHeader { grid-template-columns: clamp(6rem, 22vw, 8rem) 1fr; gap: 1rem; padding-top: 1.4rem; }
     h1 { font-size: clamp(2rem, 9vw, 3.25rem); }
     .contact ul, nav { gap: 0 1rem; font-size: .875rem; }
     .subHeading { margin-top: .35rem; }
